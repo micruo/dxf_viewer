@@ -75,7 +75,20 @@ class DXF {
   }
 
   /// Create a DXF object reading it from a String
+  ///
+  /// A [FormatException] is thrown if the content is not valid
   DXF(String dxfString) {
+    try {
+      _parse(dxfString);
+    } on FormatException {
+      rethrow;
+    } catch (e) {
+      // codes not in the expected order or with a value of the wrong type
+      throw FormatException('Invalid DXF: $e');
+    }
+  }
+
+  void _parse(String dxfString) {
     var lines = const LineSplitter().convert(dxfString);
     int? code;
     int lineNo = 0;
@@ -125,21 +138,45 @@ class DXF {
         }
       }
     }
+    try {
+      _headerSection;
+      _tablesSection;
+      _blocksSection;
+      _entitiesSection;
+    } catch (e) {
+      throw const FormatException('Some section missing in file');
+    }
+    _checkBlocks(entities, []);
   }
 
-  /// Load a DXF ASCII DXF file
-  /// A FormatException can be thrown
-  factory DXF.fromFile(File f) {
-    var dxf = DXF(f.readAsStringSync());
-    try {
-      dxf._headerSection;
-      dxf._tablesSection;
-      dxf._blocksSection;
-      dxf._entitiesSection;
-    } catch (e) {
-      throw FormatException('Some section missing in file');
+  /// Check that the blocks used by [entities] exist and don't contain themselves,
+  /// so that an error is found when reading and not when drawing.
+  /// [open] are the blocks that contain [entities]
+  void _checkBlocks(List<DxfEntity> entities, List<Block> open) {
+    for (var insert in entities.whereType<DxfInsert>()) {
+      Block? block = _blocksSection.tryBlockByName(insert.blockName);
+      if (block == null) {
+        throw FormatException('Missing block ${insert.blockName}');
+      }
+      if (open.contains(block)) {
+        throw FormatException('Block ${insert.blockName} contains itself');
+      }
+      _checkBlocks(block.entities, [...open, block]);
     }
-    return dxf;
+  }
+
+  /// Load an ASCII DXF file, encoded in UTF-8
+  ///
+  /// A [FormatException] is thrown if the content is not valid,
+  /// a [FileSystemException] if the file can't be read
+  factory DXF.fromFile(File f) {
+    String content;
+    try {
+      content = utf8.decode(f.readAsBytesSync());
+    } on FormatException {
+      throw const FormatException('The file is not encoded in UTF-8');
+    }
+    return DXF(content);
   }
 
   void _write(StringSink out) {

@@ -7,6 +7,7 @@ import 'dxf_entity.dart';
 class DxfInsert extends DxfXyz {
   /* Name of inserted block [#2]. */
   String _blockName = '';
+  String get blockName => _blockName;
 
 /*
   /// Scaling factor in x [#41].

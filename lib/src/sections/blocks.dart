@@ -34,6 +34,10 @@ class BlocksSection {
   Block getBlockByName(String name) =>
       _blocks.firstWhere((element) => element.name == name);
 
+  /// Retrieve block by name, null if it doesn't exist
+  Block? tryBlockByName(String name) =>
+      _blocks.where((element) => element.name == name).firstOrNull;
+
   /// Write this section
   void write(StringSink s) {
     s.write('  0\r\nSECTION\r\n  2\r\nBLOCKS\r\n');

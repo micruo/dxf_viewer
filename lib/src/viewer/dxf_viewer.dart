@@ -16,6 +16,8 @@ class DxfViewer extends StatelessWidget {
   final Size scale;
 
   /// Create a new DxfViewer loading from a file
+  ///
+  /// It throws the same exceptions as [DXF.fromFile]: [FormatException] and [FileSystemException]
   DxfViewer.fromFile(File file,
       {super.key,
       double width = 100,
