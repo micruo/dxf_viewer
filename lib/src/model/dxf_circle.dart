@@ -32,6 +32,13 @@ class DxfCircle extends DxfXyz {
         super(dxf, 'CIRCLE', layerName, 'AcDbCircles', x, y, z,
             [Code(40, radius)]);
   @override
+  void calcBoundaries(BlocksSection blocks, Bounds b, Vector off) {
+    double x = coord.x + off.x, y = coord.y + off.y, z = coord.z + off.z;
+    b.include(x - _radius, y - _radius, z);
+    b.include(x + _radius, y + _radius, z);
+  }
+
+  @override
   void draw(BlocksSection blocks, Canvas canvas, Paint paint) =>
       canvas.drawCircle(Offset(coord.x, coord.y), _radius, paint);
 }

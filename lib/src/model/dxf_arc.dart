@@ -37,13 +37,30 @@ class DxfArc extends DxfXyz {
     entity._endAngle = entity.getCode(51);
     return entity;
   }
+
+  /// extent of the arc in degrees, counterclockwise from the start angle
+  double get _sweep =>
+      _endAngle - _startAngle + (_endAngle < _startAngle ? 360 : 0);
+
+  @override
+  void calcBoundaries(BlocksSection blocks, Bounds b, Vector off) {
+    void include(double angle) => b.include(
+        coord.x + off.x + _radius * cos(angle / 180 * pi),
+        coord.y + off.y + _radius * sin(angle / 180 * pi),
+        coord.z + off.z);
+    include(_startAngle);
+    include(_endAngle);
+    // the points where the arc crosses the axes, if they are part of it
+    for (double angle = 0; angle < 360; angle += 90) {
+      if ((angle - _startAngle) % 360 <= _sweep) include(angle);
+    }
+  }
+
   @override
   void draw(BlocksSection blocks, Canvas canvas, Paint paint) => canvas.drawArc(
       Rect.fromCircle(center: Offset(coord.x, coord.y), radius: _radius),
       _startAngle / 180 * pi,
-      (_endAngle - _startAngle + (_endAngle < _startAngle ? 360 : 0)) /
-          180 *
-          pi,
+      _sweep / 180 * pi,
       false,
       paint);
 

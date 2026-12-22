@@ -59,7 +59,8 @@ class DxfInsert extends DxfXyz {
   }
   @override
   void calcBoundaries(BlocksSection blocks, Bounds b, Vector off) {
-    blocks.getBlockByName(_blockName).calcBoundaries(blocks, b, coord);
+    blocks.getBlockByName(_blockName).calcBoundaries(blocks, b,
+        Vector.from(coord.x + off.x, coord.y + off.y, coord.z + off.z));
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/services.dart';
 
 import 'model/dxf_entity.dart';
@@ -33,7 +34,9 @@ class DXF {
   BlocksSection get blocks => _blocksSection;
 
   /// Get the dxf boundaries
-  Bounds get bounds => _headerSection.getBounds();
+  ///
+  /// They are read from the header, or calculated from the entities if the header doesn't have them.
+  Bounds get bounds => _headerSection.getBounds() ?? _calcBounds();
   String get newHandle => _headerSection.increase();
 
   /// Add an entity to the DXF object
@@ -42,13 +45,15 @@ class DXF {
     _recalcBoundaries();
   }
 
-  void _recalcBoundaries() {
+  Bounds _calcBounds() {
     Bounds bounds = Bounds();
     for (var element in _entitiesSection.entities) {
       element.calcBoundaries(_blocksSection, bounds, Vector());
     }
-    _headerSection.setBounds(bounds);
+    return bounds;
   }
+
+  void _recalcBoundaries() => _headerSection.setBounds(_calcBounds());
 
   /// Get entity by handle
   DxfEntity? getEntityByHandle(String handle) {
@@ -225,6 +230,14 @@ class Bounds {
         max = Vector.from(maxX, maxY, maxZ);
   Vector min = Vector.from(1e30, 1e30, 1e30);
   Vector max = Vector.from(-1e30, -1e30, -1e30);
+
+  /// extend the boundaries to include a point
+  void include(double x, double y, double z) {
+    min =
+        Vector.from(math.min(min.x, x), math.min(min.y, y), math.min(min.z, z));
+    max =
+        Vector.from(math.max(max.x, x), math.max(max.y, y), math.max(max.z, z));
+  }
 
   /// convert to json
   Map<String, double> toJson() => {

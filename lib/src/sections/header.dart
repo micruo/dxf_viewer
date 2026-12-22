@@ -20,34 +20,52 @@ class HeaderSection extends Section {
     return curr;
   }
 
-  /// get the drawing boundaries
-  Bounds getBounds() {
-    int min = codes.indexWhere(
-        (element) => element.code == 9 && element.value == '\$EXTMIN');
-    int max = codes.indexWhere(
-        (element) => element.code == 9 && element.value == '\$EXTMAX');
-    Bounds b = Bounds.from(
-        codes[min + 1].value,
-        codes[min + 2].value,
-        codes[min + 3].value,
-        codes[max + 1].value,
-        codes[max + 2].value,
-        codes[max + 3].value);
-    return b;
+  /// get the drawing boundaries, null if they are missing or not set
+  /// (AutoCAD writes a minimum greater than the maximum in an empty drawing)
+  Bounds? getBounds() {
+    Vector? min = _getPoint('\$EXTMIN');
+    Vector? max = _getPoint('\$EXTMAX');
+    if (min == null || max == null || min.x > max.x || min.y > max.y) {
+      return null;
+    }
+    return Bounds.from(min.x, min.y, min.z, max.x, max.y, max.z);
   }
 
   /// set the new drawing boundaries
   void setBounds(Bounds bounds) {
-    int min = codes.indexWhere(
-        (element) => element.code == 9 && element.value == '\$EXTMIN');
-    int max = codes.indexWhere(
-        (element) => element.code == 9 && element.value == '\$EXTMAX');
-    codes[min + 1].value = bounds.min.x;
-    codes[min + 2].value = bounds.min.y;
-    codes[min + 3].value = bounds.min.z;
-    codes[max + 1].value = bounds.max.x;
-    codes[max + 2].value = bounds.max.y;
-    codes[max + 3].value = bounds.max.z;
+    _setPoint('\$EXTMAX', bounds.max);
+    _setPoint('\$EXTMIN', bounds.min);
+  }
+
+  int _indexOf(String variable) =>
+      codes.indexWhere((e) => e.code == 9 && e.value == variable);
+
+  /// the codes of the point which follow the variable name at [idx]: x, y and possibly z
+  List<Code> _pointCodes(int idx) => codes
+      .skip(idx + 1)
+      .takeWhile((e) => e.code == 10 || e.code == 20 || e.code == 30)
+      .toList();
+
+  Vector? _getPoint(String variable) {
+    int idx = _indexOf(variable);
+    if (idx < 0) return null;
+    List<Code> point = _pointCodes(idx);
+    Code? x = Code.trySearch(point, 10);
+    Code? y = Code.trySearch(point, 20);
+    if (x == null || y == null) return null;
+    return Vector.from(
+        x.value, y.value, Code.trySearch(point, 30)?.value ?? 0.0);
+  }
+
+  void _setPoint(String variable, Vector v) {
+    int idx = _indexOf(variable);
+    if (idx < 0) {
+      // after SECTION and HEADER
+      idx = 2;
+      codes.insert(idx, Code(9, variable));
+    }
+    codes.replaceRange(idx + 1, idx + 1 + _pointCodes(idx).length,
+        [Code(10, v.x), Code(20, v.y), Code(30, v.z)]);
   }
 
   /// create an HeaderSection from DXF codes
