@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'xyz.dart';
 import '../sections/blocks.dart';
 import '../dxf.dart';
@@ -68,7 +68,7 @@ class DxfMText extends DxfXyz {
         text: TextSpan(
             text: _textString,
             style: TextStyle(
-              color: Colors.black,
+              color: Color(0xFF000000),
               fontSize: _textHeight * 1.5,
             )),
         textAlign: TextAlign.justify,

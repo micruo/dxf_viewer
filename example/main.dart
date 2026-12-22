@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:dxf_viewer/dxf_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 void main() => runApp(const MyApp());
 
@@ -22,22 +22,13 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      // Root widget
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('My Home Page'),
-        ),
-        body: Center(
-          child: Builder(
-            builder: (context) {
-              return Column(
-                children: [
-                  dxf ?? const Text('Wait...'),
-                ],
-              );
-            },
-          ),
+    return WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      textStyle: const TextStyle(color: Color(0xFF000000)),
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: Center(
+          child: dxf ?? const Text('Wait...'),
         ),
       ),
     );

@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import '../model/dxf_entity.dart';
 
@@ -39,7 +39,7 @@ class DxfViewer extends StatelessWidget {
     double iScale = min(size.width / (bounds.max.x - bounds.min.x + 10),
         size.height / (bounds.max.y - bounds.min.y + 10));
     var paint = Paint()
-      ..color = Colors.black87
+      ..color = const Color(0xDD000000)
       ..strokeWidth = 0.5 / iScale
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.butt;

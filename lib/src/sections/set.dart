@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../../dxf_viewer.dart';
 
 /// mixin to create entities from Dxf code

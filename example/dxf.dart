@@ -1,5 +1,5 @@
 import 'package:dxf_viewer/dxf_viewer.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 void main() => runApp(const MyApp());
 
@@ -22,20 +22,18 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-          appBar: AppBar(
-            title: const Text('My Home Page'),
-          ),
-          body: FutureBuilder<Widget>(
+    return WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      textStyle: const TextStyle(color: Color(0xFF000000)),
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: Center(
+          child: FutureBuilder<Widget>(
               future: initDxf(),
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  return Container(child: snapshot.data);
-                } else {
-                  return const CircularProgressIndicator();
-                }
-              })),
+              builder: (context, snapshot) =>
+                  snapshot.data ?? const Text('Wait...')),
+        ),
+      ),
     );
   }
 }
