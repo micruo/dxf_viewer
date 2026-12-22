@@ -1,5 +1,5 @@
 
-Implements a library to create, read, write, modify and  an AutoCAD DXF (Drawing Interchange Format, or Drawing Exchange Format) by AutoDesk
+Implements a library to create, read, write, modify and display an AutoCAD DXF (Drawing Interchange Format, or Drawing Exchange Format) by AutoDesk
 
 ## Features
 
@@ -7,7 +7,7 @@ The library can create, read, write, modify and display an AutoCAD DXF
 
 ## Installing
 
-In order to use this dxf_viewer library, follow the steps above:
+In order to use this dxf_viewer library, follow the steps below:
 <ol>
   <li>Add this package to your package's pubspec.yaml file as described on the installation tab</li>
   <li>Import the library</li>
@@ -21,19 +21,51 @@ In order to use this dxf_viewer library, follow the steps above:
 
 ## Usage
 
-`DxfViewer` is a Widget that shows a DXF, loaded from a file or created with `DXF`
+Define a Stateful Widget that loads and then shows a DXF
 
 ```dart
 
-  Widget drawing(File file) {
+import 'dart:io';
+
+import 'package:dxf_viewer/dxf_viewer.dart';
+import 'package:flutter/widgets.dart';
+
+void main() => runApp(const MyApp());
+
+class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late Widget drawing;
+
+  @override
+  void initState() {
+    super.initState();
     try {
-      return DxfViewer.fromFile(file, width: 200, height: 200);
+      drawing = DxfViewer.fromFile(File('test1.dxf'), width: 200, height: 200);
     } on FormatException catch (e) {
-      return Text('Not a valid DXF: ${e.message}');
+      drawing = Text('Not a valid DXF: ${e.message}');
     } on FileSystemException catch (e) {
-      return Text('File not readable: ${e.message}');
+      drawing = Text('File not readable: ${e.message}');
     }
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return WidgetsApp(
+      color: const Color(0xFFFFFFFF),
+      textStyle: const TextStyle(color: Color(0xFF000000)),
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFFFFFFF),
+        child: Center(child: drawing),
+      ),
+    );
+  }
+}
 
 ```
 
