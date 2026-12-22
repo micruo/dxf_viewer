@@ -21,43 +21,23 @@ In order to use this dxf_viewer library, follow the steps above:
 
 ## Usage
 
-Define a Stateful Widget that load and then show a DXF
+`DxfViewer` is a Widget that shows a DXF, loaded from a file or created with `DXF`
 
 ```dart
 
-  class _MyAppState extends State<MyApp> {
-    DxfViewer? dxf;
-    @override
-    void initState() {
-      dxf = DxfViewer.fromFile(File('test1.dxf'));
-      super.initState();
-    }
-
-    @override
-    Widget build(BuildContext context) {
-      return MaterialApp(
-        // Root widget
-        home: Scaffold(
-          appBar: AppBar(
-            title: const Text('My Home Page'),
-          ),
-          body: Center(
-            child: Builder(
-              builder: (context) {
-                return Column(
-                  children: [
-                    dxf ?? const Text('Wait...'),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      );
+  Widget drawing(File file) {
+    try {
+      return DxfViewer.fromFile(file, width: 200, height: 200);
+    } on FormatException catch (e) {
+      return Text('Not a valid DXF: ${e.message}');
+    } on FileSystemException catch (e) {
+      return Text('File not readable: ${e.message}');
     }
   }
 
 ```
+
+The files must be encoded in UTF-8, as AutoCAD does since the 2007 format.
 
 See also <a href="https://github.com/micruo/dxf_viewer/tree/main/example">directory</a> for further examples.
  

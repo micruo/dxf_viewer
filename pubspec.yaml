@@ -1,6 +1,6 @@
 name: dxf_viewer
 description: A library to create, read, write, modify and display an AutoCAD DXF by AutoDesk
-version: 0.0.3
+version: 1.0.0
 homepage: https://github.com/micruo/dxf_viewer
 
 environment:
