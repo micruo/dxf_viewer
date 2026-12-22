@@ -26,7 +26,7 @@ class DxfSolid extends DxfXyz {
 
   double get z1 => _z1;
   set z1(double value) {
-    setCode(31, value);
+    setZ(31, value);
     _z1 = value;
   }
 
@@ -44,7 +44,7 @@ class DxfSolid extends DxfXyz {
 
   double get z2 => _z2;
   set z2(double value) {
-    setCode(32, value);
+    setZ(32, value);
     _z2 = value;
   }
 
@@ -62,7 +62,7 @@ class DxfSolid extends DxfXyz {
 
   double get z3 => _z3;
   set z3(double value) {
-    setCode(33, value);
+    setZ(33, value);
     _z3 = value;
   }
 
@@ -73,13 +73,13 @@ class DxfSolid extends DxfXyz {
     entity.setCodes(codes);
     entity._x1 = entity.getCode(11);
     entity._y1 = entity.getCode(21);
-    entity._z1 = entity.getCode(31);
+    entity._z1 = entity.getZ(31);
     entity._x2 = entity.getCode(12);
     entity._y2 = entity.getCode(22);
-    entity._z2 = entity.getCode(32);
+    entity._z2 = entity.getZ(32);
     entity._x3 = entity.getCode(13);
     entity._y3 = entity.getCode(23);
-    entity._z3 = entity.getCode(33);
+    entity._z3 = entity.getZ(33);
     return entity;
   }
 

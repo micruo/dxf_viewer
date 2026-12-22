@@ -20,7 +20,7 @@ class DxfPolyline extends DxfEntity {
   }
 
   set baseZ(double value) {
-    setCode(30, value);
+    setZ(30, value);
     _base.z = value;
   }
 
@@ -45,7 +45,7 @@ class DxfPolyline extends DxfEntity {
   factory DxfPolyline.from(List<Code> codes) {
     var entity = DxfPolyline.init(codes);
     entity._base =
-        Vector.from(entity.getCode(10), entity.getCode(20), entity.getCode(30));
+        Vector.from(entity.getCode(10), entity.getCode(20), entity.getZ(30));
     entity._vertexFlag = (entity.getCode(66) == 1);
     return entity;
   }

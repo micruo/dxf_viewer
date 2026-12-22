@@ -31,7 +31,7 @@ class DxfEllipse extends DxfXyz {
 
   double get zEndPoint => _zEndPoint;
   set zEndPoint(double value) {
-    setCode(31, value);
+    setZ(31, value);
     _zEndPoint = value;
   }
 
@@ -54,7 +54,7 @@ class DxfEllipse extends DxfXyz {
     entity.setCodes(codes);
     entity._xEndPoint = entity.getCode(11);
     entity._yEndPoint = entity.getCode(21);
-    entity._zEndPoint = entity.getCode(31);
+    entity._zEndPoint = entity.getZ(31);
     entity._minorToMajorRatio = entity.getCode(40);
     entity._start = entity.getCode(41);
     entity._end = entity.getCode(42);

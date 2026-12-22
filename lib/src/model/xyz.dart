@@ -34,7 +34,7 @@ abstract class DxfXyz extends DxfEntity {
 
   /// set z coordinate
   set z(double value) {
-    setCode(30, value);
+    setZ(30, value);
     _coord.z = value;
   }
 
@@ -63,6 +63,6 @@ abstract class DxfXyz extends DxfEntity {
   DxfXyz.init(super.codes) : super.init();
 
   setCodes(List<Code> codes) {
-    _coord = Vector.from(getCode(10), getCode(20), getCode(30));
+    _coord = Vector.from(getCode(10), getCode(20), getZ(30));
   }
 }

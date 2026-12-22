@@ -17,7 +17,7 @@ class DxfLine extends DxfXyz {
   }
 
   set z1(double value) {
-    setCode(31, value);
+    setZ(31, value);
     _coord1.z = value;
   }
 
@@ -54,7 +54,7 @@ class DxfLine extends DxfXyz {
     var entity = DxfLine.init(codes);
     entity.setCodes(codes);
     entity._coord1 =
-        Vector.from(entity.getCode(11), entity.getCode(21), entity.getCode(31));
+        Vector.from(entity.getCode(11), entity.getCode(21), entity.getZ(31));
     return entity;
   }
   DxfLine(

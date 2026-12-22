@@ -40,6 +40,32 @@ class DxfEntity {
   void setCode(int code, dynamic value) =>
       Code.search(_codes, code).value = value;
 
+  /// index of the z coordinate with code = 'code', -1 if missing.
+  /// It stops at the next entity, because a BLOCK holds the codes of its entities too
+  int _indexOfZ(int code) {
+    for (int i = 1; i < _codes.length && _codes[i].code != 0; i++) {
+      if (_codes[i].code == code) return i;
+    }
+    return -1;
+  }
+
+  /// return the z coordinate with code = 'code' (30, 31...): it is optional in a DXF, 0 if missing
+  double getZ(int code) {
+    int idx = _indexOfZ(code);
+    return idx < 0 ? 0 : _codes[idx].value;
+  }
+
+  /// set the z coordinate with code = 'code', adding it after its y if missing
+  void setZ(int code, double value) {
+    int idx = _indexOfZ(code);
+    if (idx >= 0) {
+      _codes[idx].value = value;
+    } else {
+      int y = _codes.indexOf(Code.search(_codes, code - 10));
+      _codes.insert(y + 1, Code(code, value));
+    }
+  }
+
   /// return all the codes
   get codes => _codes;
 
